@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ish uchun ruscha — kartochkalar</title>
+<meta name="theme-color" content="#141822">
+<meta name="description" content="Ish uchun ruscha iboralar — flip-kartochkalar, ovozli talaffuz bilan">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ruscha">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141822;
+    --ink-soft:#1D2330;
+    --ink-line:#2B3342;
+    --paper:#F6F2E9;
+    --paper-edge:#E7E0D0;
+    --text:#20272F;
+    --text-muted:#7A828E;
+    --accent:#E3A544;
+    --accent-deep:#C6892C;
+    --good:#6FA07A;
+    --good-soft:#31423A;
+    --on-dark:#EAE6DC;
+    --on-dark-muted:#98A0AD;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #1B2130 0%, var(--ink) 55%) fixed;
+    color:var(--on-dark);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:18px 16px 22px;
+  }
+  .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;min-height:0;flex:1}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .brand h1{font-family:"Onest",sans-serif;font-weight:700;font-size:1.18rem;letter-spacing:-.01em}
+  .brand p{color:var(--on-dark-muted);font-size:.78rem;margin-top:2px;font-weight:500}
+  .score{
+    text-align:right;flex-shrink:0;background:var(--ink-soft);border:1px solid var(--ink-line);
+    border-radius:12px;padding:8px 11px;line-height:1.1;
+  }
+  .score b{font-family:"Onest";font-size:1.05rem;color:var(--accent)}
+  .score span{display:block;font-size:.64rem;color:var(--on-dark-muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+  /* progress bar */
+  .bar{height:5px;background:var(--ink-line);border-radius:999px;overflow:hidden;margin-bottom:16px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-deep),var(--accent));border-radius:999px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+  /* category chips */
+  .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--ink-line);background:var(--ink-soft);color:var(--on-dark-muted);
+    padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;
+    transition:.18s;
+  }
+  .chip:hover{color:var(--on-dark)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#241a06}
+
+  /* deck / card */
+  .deck{position:relative;perspective:1400px;flex:1;display:flex;align-items:center;justify-content:center;min-height:320px;margin-bottom:8px}
+  .stack-card{position:absolute;width:100%;max-width:400px;height:82%;border-radius:22px;background:var(--paper-edge);opacity:.55}
+  .sc1{transform:translateY(14px) scale(.94);opacity:.35}
+  .sc2{transform:translateY(7px) scale(.97);opacity:.5}
+
+  .card{
+    position:relative;width:100%;max-width:400px;height:100%;min-height:320px;
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.4,.15,.2,1);cursor:pointer;
+  }
+  .card.flip{transform:rotateY(180deg)}
+  .card.swap{animation:swap .28s ease}
+  @keyframes swap{0%{opacity:.2;transform:translateX(var(--dir,20px))}100%{opacity:1;transform:none}}
+
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:linear-gradient(170deg,#FBF8F1,var(--paper));
+    border:1px solid var(--paper-edge);border-radius:22px;box-shadow:var(--shadow);
+    color:var(--text);padding:26px 24px;display:flex;flex-direction:column;
+  }
+  .face .tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-deep)}
+  .center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+
+  .ru{font-family:"Onest";font-weight:600;font-size:clamp(1.55rem,6.4vw,2.15rem);line-height:1.2;color:#1A2029}
+  .hint{color:var(--text-muted);font-size:.8rem;font-weight:500}
+
+  .back{transform:rotateY(180deg)}
+  .uz{font-family:"Onest";font-weight:600;font-size:clamp(1.35rem,5.6vw,1.8rem);line-height:1.25;color:#1A2029}
+  .tr-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-muted);font-weight:700}
+  .tr{font-family:"Space Mono",monospace;font-size:.98rem;color:#454C56;background:#EFEADD;border:1px solid var(--paper-edge);padding:8px 12px;border-radius:10px}
+
+  .listen{
+    display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;
+    background:#1A2029;color:#F6F2E9;font-family:"Manrope";font-weight:600;font-size:.86rem;
+    padding:11px 18px;border-radius:999px;transition:.15s;
+  }
+  .listen:hover{background:#2A323F}
+  .listen:active{transform:scale(.96)}
+  .listen svg{width:16px;height:16px}
+  .listen.playing{background:var(--accent-deep);color:#241a06}
+
+  /* judge buttons */
+  .judge{display:flex;gap:10px;margin:14px 0 10px}
+  .judge button{
+    flex:1;border:1px solid var(--ink-line);background:var(--ink-soft);color:var(--on-dark);
+    padding:13px;border-radius:14px;font-family:"Manrope";font-weight:700;font-size:.9rem;cursor:pointer;transition:.16s;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .judge .learn:hover{border-color:var(--accent);color:var(--accent)}
+  .judge .know:hover{border-color:var(--good);color:#9BD0A6}
+  .judge button:active{transform:scale(.97)}
+
+  /* nav */
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nav .arrow{
+    width:46px;height:46px;flex:0 0 auto;border:1px solid var(--ink-line);background:var(--ink-soft);
+    color:var(--on-dark);border-radius:13px;cursor:pointer;display:grid;place-items:center;transition:.16s;
+  }
+  .nav .arrow:hover{border-color:var(--accent);color:var(--accent)}
+  .nav .arrow:active{transform:scale(.94)}
+  .nav .arrow svg{width:20px;height:20px}
+  .flip-btn{
+    flex:1;height:46px;border:1px solid var(--ink-line);background:var(--ink-soft);color:var(--on-dark-muted);
+    border-radius:13px;font-family:"Manrope";font-weight:600;font-size:.85rem;cursor:pointer;transition:.16s;
+  }
+  .flip-btn:hover{color:var(--on-dark);border-color:var(--accent)}
+
+  /* footer tools */
+  .tools{display:flex;justify-content:center;gap:18px;margin-top:16px}
+  .tools button{
+    background:none;border:none;color:var(--on-dark-muted);font-family:"Manrope";font-weight:600;
+    font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;padding:4px
+  }
+  .tools button:hover{color:var(--accent)}
+  .tools button.on{color:var(--good)}
+  .tools svg{width:14px;height:14px}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--ink-line)}
+
+  .empty{text-align:center;color:var(--text-muted);padding:0 20px}
+  .empty .ru{color:#1A2029;font-size:1.3rem;margin-bottom:10px}
+
+  @media (prefers-reduced-motion:reduce){
+    .card,.bar i{transition:none}
+    .card.swap{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Ish uchun ruscha</h1>
+      <p>Kuniga 20 daqiqa · ovoz chiqarib takrorlang</p>
+    </div>
+    <div class="score"><b id="scoreNum">0</b><span>bilaman</span></div>
+  </header>
+
+  <div class="bar"><i id="barFill"></i></div>
+
+  <div class="cats" id="cats"></div>
+
+  <div class="deck">
+    <div class="stack-card sc1"></div>
+    <div class="stack-card sc2"></div>
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Kartochkani aylantirish">
+      <div class="face front">
+        <div class="tag" id="frontTag">—</div>
+        <div class="center">
+          <div class="ru" id="ruText">—</div>
+          <button class="listen" id="listenFront" aria-label="Eshitish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            Eshitish
+          </button>
+        </div>
+        <div class="hint">Tarjimani ko'rish uchun bosing ↓</div>
+      </div>
+      <div class="face back">
+        <div class="tag">O'zbekcha</div>
+        <div class="center">
+          <div class="uz" id="uzText">—</div>
+          <div class="tr-label">Talaffuz</div>
+          <div class="tr" id="trText">—</div>
+          <button class="listen" id="listenBack" aria-label="Eshitish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            Ruschasini eshitish
+          </button>
+        </div>
+        <div class="hint">Yopish uchun bosing ↑</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="judge">
+    <button class="learn" id="btnLearn">↺ O'rganyapman</button>
+    <button class="know" id="btnKnow">✓ Bilaman</button>
+  </div>
+
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="Oldingi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+    <button class="flip-btn" id="flip">Aylantirish · <span id="counter">0/0</span></button>
+    <button class="arrow" id="next" aria-label="Keyingi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+  </div>
+
+  <div class="tools">
+    <button id="shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>Aralashtirish</button>
+    <span class="dot"></span>
+    <button id="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"></path><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>Faqat o'rganilayotgan</button>
+    <span class="dot"></span>
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Tozalash</button>
+  </div>
+</div>
+
+<script>
+const CARDS = [
+  {id:1, cat:'greet', ru:'Здравствуйте!', uz:'Assalomu alaykum! (rasmiy)', tr:'Zdrastvuyte'},
+  {id:2, cat:'greet', ru:'Доброе утро!', uz:'Xayrli tong!', tr:'Dobroye utro'},
+  {id:3, cat:'greet', ru:'Добрый день!', uz:'Xayrli kun!', tr:'Dobriy den'},
+  {id:4, cat:'greet', ru:'Как я могу к вам обращаться?', uz:'Sizga qanday murojaat qilsam bo\'ladi?', tr:'Kak ya mogu k vam obrashatsa'},
+  {id:5, cat:'greet', ru:'Меня зовут…', uz:'Mening ismim…', tr:'Menya zovut'},
+  {id:6, cat:'greet', ru:'Рад вас слышать.', uz:'Ovozingizni eshitganimdan xursandman.', tr:'Rad vas slishat'},
+
+  {id:7, cat:'help', ru:'Чем я могу вам помочь?', uz:'Sizga qanday yordam bera olaman?', tr:'Chem ya mogu vam pomoch'},
+  {id:8, cat:'help', ru:'Одну минуту, пожалуйста.', uz:'Bir daqiqa, iltimos.', tr:'Odnu minutu, pojalusta'},
+  {id:9, cat:'help', ru:'Я вас понял.', uz:'Sizni tushundim.', tr:'Ya vas ponyal'},
+  {id:10, cat:'help', ru:'Уточните, пожалуйста.', uz:'Aniqlashtirib bering, iltimos.', tr:'Utochnite, pojalusta'},
+  {id:11, cat:'help', ru:'Я сейчас проверю.', uz:'Hozir tekshiraman.', tr:'Ya seychas proveryu'},
+  {id:12, cat:'help', ru:'Спасибо за ожидание.', uz:'Kutganingiz uchun rahmat.', tr:'Spasibo za ojidaniye'},
+  {id:13, cat:'help', ru:'Всё готово.', uz:'Hammasi tayyor.', tr:'Vsyo gotovo'},
+
+  {id:14, cat:'issue', ru:'Приношу извинения за неудобства.', uz:'Noqulaylik uchun uzr so\'rayman.', tr:'Prinoshu izvineniya za neudobstva'},
+  {id:15, cat:'issue', ru:'Мы решим этот вопрос.', uz:'Bu masalani hal qilamiz.', tr:'Mi reshim etot vopros'},
+  {id:16, cat:'issue', ru:'Я передам ваш запрос коллегам.', uz:'So\'rovingizni hamkasblarga yetkazaman.', tr:'Ya peredam vash zapros kollegam'},
+  {id:17, cat:'issue', ru:'Это займёт немного времени.', uz:'Bu biroz vaqt oladi.', tr:'Eto zaymyot nemnogo vremeni'},
+  {id:18, cat:'issue', ru:'Проблема уже решена.', uz:'Muammo hal qilindi.', tr:'Problema uje reshena'},
+
+  {id:19, cat:'phone', ru:'Алло, слушаю вас.', uz:'Alo, eshitaman.', tr:'Allo, slushayu vas'},
+  {id:20, cat:'phone', ru:'Вы меня слышите?', uz:'Meni eshityapsizmi?', tr:'Vi menya slishite'},
+  {id:21, cat:'phone', ru:'Перезвоните, пожалуйста.', uz:'Qayta qo\'ng\'iroq qiling, iltimos.', tr:'Perezvonite, pojalusta'},
+  {id:22, cat:'phone', ru:'Я вам перезвоню.', uz:'Sizga qayta qo\'ng\'iroq qilaman.', tr:'Ya vam perezvonyu'},
+  {id:23, cat:'phone', ru:'Оставайтесь на линии.', uz:'Liniyada qoling.', tr:'Ostavaytes na linii'},
+
+  {id:24, cat:'team', ru:'Можешь помочь?', uz:'Yordam bera olasanmi?', tr:'Mojesh pomoch'},
+  {id:25, cat:'team', ru:'Я не успеваю.', uz:'Ulgurmayapman.', tr:'Ya ne uspevayu'},
+  {id:26, cat:'team', ru:'Когда дедлайн?', uz:'Muddat (deadline) qachon?', tr:'Kogda dedlayn'},
+  {id:27, cat:'team', ru:'Давай обсудим.', uz:'Keling, muhokama qilamiz.', tr:'Davay obsudim'},
+  {id:28, cat:'team', ru:'Отправь мне, пожалуйста.', uz:'Menga jo\'nat, iltimos.', tr:'Otprav mne, pojalusta'},
+  {id:29, cat:'team', ru:'Я согласен.', uz:'Roziman.', tr:'Ya soglasen'},
+  {id:30, cat:'team', ru:'Договорились.', uz:'Kelishdik.', tr:'Dogovorilis'},
+
+  {id:31, cat:'daily', ru:'Спасибо большое!', uz:'Katta rahmat!', tr:'Spasibo bolshoye'},
+  {id:32, cat:'daily', ru:'Не за что.', uz:'Arzimaydi.', tr:'Ne za chto'},
+  {id:33, cat:'daily', ru:'Извините.', uz:'Kechirasiz.', tr:'Izvinite'},
+  {id:34, cat:'daily', ru:'Конечно.', uz:'Albatta.', tr:'Kaneshno'},
+  {id:35, cat:'daily', ru:'Хорошего дня!', uz:'Kuningiz xayrli o\'tsin!', tr:'Xoroshego dnya'},
+];
+
+const CATS = [
+  {id:'all',  label:'Hammasi'},
+  {id:'greet',label:'Salomlashish'},
+  {id:'help', label:'Mijozga yordam'},
+  {id:'issue',label:'Muammo hal qilish'},
+  {id:'phone',label:'Telefon'},
+  {id:'team', label:'Hamkasblar'},
+  {id:'daily',label:'Kundalik'},
+];
+const CAT_LABEL = Object.fromEntries(CATS.map(c=>[c.id,c.label]));
+
+const state = { cat:'all', order:[], pos:0, flipped:false, known:new Set(), learning:new Set(), reviewOnly:false };
+
+/* ---- persistence (localStorage) ---- */
+const STORE_KEY = 'ruscha-progress-v1';
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      known:[...state.known], learning:[...state.learning], cat:state.cat
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY); if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.known)) state.known = new Set(d.known);
+    if(Array.isArray(d.learning)) state.learning = new Set(d.learning);
+    if(typeof d.cat === 'string' && CAT_LABEL[d.cat]) state.cat = d.cat;
+  }catch(e){}
+}
+load();
+
+const $ = id => document.getElementById(id);
+const card = $('card');
+
+function buildList(){
+  let pool = CARDS.filter(c => state.cat==='all' || c.cat===state.cat);
+  if(state.reviewOnly) pool = pool.filter(c => state.learning.has(c.id));
+  state.order = pool.map(c => c.id);
+  if(state.pos >= state.order.length) state.pos = 0;
+}
+
+function shuffle(){
+  for(let i=state.order.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [state.order[i],state.order[j]]=[state.order[j],state.order[i]];
+  }
+  state.pos=0; state.flipped=false; render(1);
+}
+
+function curCard(){ return CARDS.find(c=>c.id===state.order[state.pos]); }
+
+/* ---- speech ---- */
+let ruVoice=null;
+function loadVoice(){
+  const vs = speechSynthesis.getVoices();
+  ruVoice = vs.find(v=>/ru[-_]RU/i.test(v.lang)) || vs.find(v=>/^ru/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+
+function speak(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='ru-RU'; u.rate=0.9; if(ruVoice) u.voice=ruVoice;
+  if(btn){ btn.classList.add('playing'); u.onend=()=>btn.classList.remove('playing'); u.onerror=()=>btn.classList.remove('playing'); }
+  speechSynthesis.speak(u);
+}
+
+/* ---- render ---- */
+function render(dir){
+  buildList();
+  renderChips();
+  const total = state.order.length;
+
+  if(total===0){
+    card.classList.remove('flip');
+    $('frontTag').textContent='';
+    $('ruText').innerHTML = '<div class="empty"><div class="ru">Hozircha bo\'sh</div>Bironta iborani "O\'rganyapman" deb belgilang, keyin shu yerda takrorlaysiz.</div>';
+    $('listenFront').style.display='none';
+    $('counter').textContent='0/0';
+    updateScore();
+    return;
+  }
+  $('listenFront').style.display='';
+  const c = curCard();
+  state.flipped=false; card.classList.remove('flip');
+  $('frontTag').textContent = CAT_LABEL[c.cat] || '';
+  $('ruText').textContent = c.ru;
+  $('uzText').textContent = c.uz;
+  $('trText').textContent = c.tr;
+  $('counter').textContent = (state.pos+1)+'/'+total;
+
+  if(dir!==undefined && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    card.style.setProperty('--dir', (dir>0?'22px':'-22px'));
+    card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+  }
+  updateScore();
+}
+
+function renderChips(){
+  const box = $('cats');
+  if(box.childElementCount) {
+    [...box.children].forEach(el=>el.classList.toggle('on', el.dataset.cat===state.cat));
+    return;
+  }
+  CATS.forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='chip'+(cat.id===state.cat?' on':'');
+    b.textContent=cat.label; b.dataset.cat=cat.id;
+    b.onclick=()=>{ state.cat=cat.id; state.pos=0; save(); render(1); };
+    box.appendChild(b);
+  });
+}
+
+function updateScore(){
+  // progress within current category (known / total in category)
+  const inCat = CARDS.filter(c=>state.cat==='all'||c.cat===state.cat);
+  const knownInCat = inCat.filter(c=>state.known.has(c.id)).length;
+  $('scoreNum').textContent = state.known.size;
+  const pct = inCat.length? Math.round(knownInCat/inCat.length*100):0;
+  $('barFill').style.width = pct+'%';
+}
+
+/* ---- actions ---- */
+function flip(){ if(state.order.length===0) return; state.flipped=!state.flipped; card.classList.toggle('flip',state.flipped); }
+function next(){ if(state.order.length===0) return; state.pos=(state.pos+1)%state.order.length; render(1); }
+function prev(){ if(state.order.length===0) return; state.pos=(state.pos-1+state.order.length)%state.order.length; render(-1); }
+function judge(known){
+  const c=curCard(); if(!c) return;
+  if(known){ state.known.add(c.id); state.learning.delete(c.id); }
+  else { state.learning.add(c.id); state.known.delete(c.id); }
+  save();
+  if(state.reviewOnly && known){ render(1); } else { next(); }
+}
+
+/* ---- events ---- */
+card.addEventListener('click', e=>{ if(e.target.closest('.listen')) return; flip(); });
+card.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); }});
+$('listenFront').onclick = e=>{ e.stopPropagation(); const c=curCard(); if(c) speak(c.ru,e.currentTarget); };
+$('listenBack').onclick  = e=>{ e.stopPropagation(); const c=curCard(); if(c) speak(c.ru,e.currentTarget); };
+$('flip').onclick = flip;
+$('next').onclick = next;
+$('prev').onclick = prev;
+$('btnKnow').onclick = ()=>judge(true);
+$('btnLearn').onclick = ()=>judge(false);
+$('shuffle').onclick = shuffle;
+$('review').onclick = e=>{
+  state.reviewOnly=!state.reviewOnly; state.pos=0;
+  e.currentTarget.classList.toggle('on',state.reviewOnly);
+  render(1);
+};
+$('reset').onclick = ()=>{
+  if(confirm("Barcha progressni tozalaymizmi? \"Bilaman\" va \"O'rganyapman\" belgilari o'chadi.")){
+    state.known.clear(); state.learning.clear(); state.reviewOnly=false;
+    $('review').classList.remove('on'); state.pos=0; save(); render(1);
+  }
+};
+document.addEventListener('keydown', e=>{
+  if(e.target===card) return;
+  if(e.key==='ArrowRight') next();
+  else if(e.key==='ArrowLeft') prev();
+  else if(e.key===' '){ e.preventDefault(); flip(); }
+});
+
+// PWA: register service worker (works when served over http/https, not file://)
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+
+render();
+</script>
+</body>
+</html>

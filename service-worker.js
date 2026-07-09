@@ -1,5 +1,5 @@
 // Ish uchun ruscha — service worker (offline support)
-const CACHE = 'ruscha-v3';
+const CACHE = 'ruscha-v4';
 const CORE = [
   './',
   './index.html',
